@@ -1,10 +1,12 @@
+import os
 import re
 from flask import Flask, render_template, request, jsonify
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 
-app = Flask(__name__)
+base_dir = os.path.abspath(os.path.dirname(__file__))
+app = Flask(__name__, template_folder=os.path.join(base_dir, "templates"))
 
 # Dataset de entrenamiento en español (0 = Neutral / Inclusivo, 1 = Posible discriminación / Exclusión)
 DATOS_ENTRENAMIENTO = [
