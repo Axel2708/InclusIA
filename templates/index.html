@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InclusIA | Análisis Preventivo de Textos</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --warn-bg: #fef3c7;
+            --warn-border: #f59e0b;
+            --warn-text: #92400e;
+            --ok-bg: #dcfce7;
+            --ok-border: #22c55e;
+            --ok-text: #166534;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        header p { color: var(--muted); margin-top: 0.4rem; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        label { font-weight: 600; display: block; margin-bottom: 0.5rem; }
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+        .char-count { font-size: 0.85rem; color: var(--muted); }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: var(--primary-dark); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .resultado {
+            display: none;
+            border-left: 5px solid;
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-top: 1.2rem;
+        }
+        .resultado.alerta {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+        .resultado.seguro {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+        .resultado h3 { margin: 0 0 0.4rem 0; font-size: 1.15rem; }
+        .badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.7);
+            margin-bottom: 0.6rem;
+        }
+        .recomendacion {
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+        .edu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .edu-item {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .edu-item h4 { margin: 0 0 0.4rem 0; color: var(--primary-dark); }
+        .edu-item p { margin: 0; font-size: 0.9rem; color: #334155; }
+        .disclaimer {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>InclusIA</h1>
+            <p>Herramienta educativa con Inteligencia Artificial para el análisis preventivo de textos</p>
+        </header>
+
+        <div class="card">
+            <label for="textoInput">Ingresa el texto o mensaje digital que deseas evaluar:</label>
+            <textarea id="textoInput" maxlength="1000" placeholder="Escribe o pega aquí un comentario, publicación o frase en español..."></textarea>
+            <div class="controls">
+                <span class="char-count" id="charCount">0 / 1000 caracteres</span>
+                <button id="btnAnalizar" onclick="analizarTexto()">Analizar texto</button>
+            </div>
+
+            <div id="cajaResultado" class="resultado">
+                <span class="badge" id="badgeConfianza"></span>
+                <h3 id="resTitulo"></h3>
+                <p id="resMensaje"></p>
+                <div class="recomendacion" id="resRecomendacion"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0; font-size:1.3rem; color: var(--primary-dark);">Recursos Educativos: Respeto e Inclusión Digital</h2>
+            <p style="font-size:0.95rem; color: var(--muted);">Comprender el impacto de nuestras palabras ayuda a construir espacios digitales más seguros para todas las personas.</p>
+            <div class="edu-grid">
+                <div class="edu-item">
+                    <h4>1. Evita generalizaciones</h4>
+                    <p>Atribuir conductas negativas a todo un grupo étnico, comunidad indígena o nacionalidad refuerza prejuicios y exclusión.</p>
+                </div>
+                <div class="edu-item">
+                    <h4>2. Lenguaje centrado en la persona</h4>
+                    <p>Prioriza expresiones respetuosas (ej. "persona con discapacidad") en lugar de etiquetas que reduzcan su identidad.</p>
+                </div>
+                <div class="edu-item">
+                    <h4>3. Reflexiona antes de publicar</h4>
+                    <p>El humor o el sarcasmo en redes sociales pueden normalizar agresiones hacia mujeres, personas afrodescendientes o diversidad sexual.</p>
+                </div>
+            </div>
+        </div>
+
+        <p class="disclaimer">
+            Nota ética: InclusIA es un prototipo de apoyo educativo y concientización. Los modelos de IA pueden cometer errores o presentar sesgos contextuales; este sistema no emite juicios definitivos sobre las personas.
+        </p>
+    </div>
+
+    <script>
+        const textarea = document.getElementById('textoInput');
+        const charCount = document.getElementById('charCount');
+
+        textarea.addEventListener('input', () => {
+            charCount.textContent = `${textarea.value.length} / 1000 caracteres`;
+        });
+
+        async function analizarTexto() {
+            const texto = textarea.value.trim();
+            if (!texto) {
+                alert("Por favor escribe un texto antes de analizar.");
+                return;
+            }
+
+            const btn = document.getElementById('btnAnalizar');
+            const caja = document.getElementById('cajaResultado');
+            
+            btn.disabled = true;
+            btn.textContent = "Analizando...";
+
+            try {
+                const resp = await fetch('/analizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texto })
+                });
+                const data = await resp.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                caja.className = `resultado ${data.estado}`;
+                caja.style.display = 'block';
+                document.getElementById('badgeConfianza').textContent = `Indicador del modelo: ${data.confianza}%`;
+                document.getElementById('resTitulo').textContent = data.titulo;
+                document.getElementById('resMensaje').textContent = data.mensaje;
+                document.getElementById('resRecomendacion').textContent = data.recomendacion;
+            } catch (err) {
+                alert("Ocurrió un error al conectar con el servidor local.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Analizar texto";
+            }
+        }
+    </script>
+</body>
+</html>
